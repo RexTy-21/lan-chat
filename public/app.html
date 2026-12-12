@@ -1,0 +1,127 @@
+<!doctype html>
+<html lang="id">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>LAN Chat Kantor</title>
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='8' fill='%230b6b53'/><path d='M8 10h16v10H13l-5 4V10z' fill='%23fff'/></svg>">
+  <script>
+    try { const t = localStorage.getItem('theme'); if (t) document.documentElement.dataset.theme = t; } catch (e) {}
+  </script>
+  <link rel="stylesheet" href="/style.css?v=5">
+</head>
+<body>
+  <svg xmlns="http://www.w3.org/2000/svg" hidden>
+    <symbol id="i-logo" viewBox="0 0 32 32"><rect width="32" height="32" rx="8" fill="#0b6b53"/><path d="M8 10h16v10H13l-5 4V10z" fill="#fff"/></symbol>
+    <symbol id="i-back" viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></symbol>
+    <symbol id="i-group" viewBox="0 0 24 24"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c0-4 3-6 6.500-6s6.500 2 6.500 6"/><path d="M19 7v6M16 10h6"/></symbol>
+    <symbol id="i-qr" viewBox="0 0 24 24"><path d="M4 4h6v6H4zM14 4h6v6h-6zM4 14h6v6H4zM14 14h3v3h-3zM20 14v6h-6"/></symbol>
+    <symbol id="i-more" viewBox="0 0 24 24"><path d="M12 5v.01M12 12v.01M12 19v.01" stroke-width="3"/></symbol>
+    <symbol id="i-search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="6"/><path d="M16 16l4 4"/></symbol>
+    <symbol id="i-send" viewBox="0 0 24 24"><path d="M4 4l17 8-17 8 3-8zM7 12h14"/></symbol>
+    <symbol id="i-clip" viewBox="0 0 24 24"><path d="M19 11l-7.500 7.500a4.500 4.500 0 01-6.400-6.400L13 4.200a3 3 0 014.200 4.200l-7.700 7.700a1.500 1.500 0 01-2.100-2.100L14 7.500"/></symbol>
+    <symbol id="i-smile" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M8 14c1 1.500 2.300 2.200 4 2.200s3-.7 4-2.200M9 9.500v.01M15 9.500v.01"/></symbol>
+    <symbol id="i-close" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></symbol>
+    <symbol id="i-file" viewBox="0 0 24 24"><path d="M6 3h8l4 4v14H6zM14 3v4h4"/></symbol>
+    <symbol id="i-pin" viewBox="0 0 24 24"><path d="M9 4h6l-1 6 3 3H7l3-3zM12 13v7"/></symbol>
+    <symbol id="i-mute" viewBox="0 0 24 24"><path d="M6 16V11a6 6 0 0112 0v5l2 2H4zM4 4l16 16"/></symbol>
+    <symbol id="i-star" viewBox="0 0 24 24"><path d="M12 4l2.400 5 5.600.7-4 3.900 1 5.400-5-2.700-5 2.700 1-5.400-4-3.900 5.600-.7z"/></symbol>
+    <symbol id="i-tick" viewBox="0 0 18 12"><path d="M3 6l4 4 8-8"/></symbol>
+    <symbol id="i-ticks" viewBox="0 0 18 12"><path d="M1 6l4 4 8-8M8 9l1 1 8-8"/></symbol>
+  </svg>
+
+  <div id="boot" class="boot" role="status">Menyambungkan ke server...</div>
+
+  <main id="auth" class="auth" hidden>
+    <div class="auth-card">
+      <svg class="logo" aria-hidden="true"><use href="#i-logo"/></svg>
+      <h1>LAN Chat Kantor</h1>
+      <p class="muted">Obrolan lewat Wi-Fi kantor. Tidak butuh internet.</p>
+      <div class="tabs" role="group" aria-label="Pilih cara masuk">
+        <button type="button" data-mode="login" aria-pressed="true">Masuk</button>
+        <button type="button" data-mode="register" aria-pressed="false">Buat akun</button>
+      </div>
+      <form id="auth-form">
+        <label>Nama
+          <input name="username" type="text" minlength="2" maxlength="40" required autocomplete="username">
+        </label>
+        <label id="division-field" hidden>Divisi atau ruangan (boleh kosong)
+          <input name="division" type="text" maxlength="40" autocomplete="off">
+        </label>
+        <label>PIN (4 sampai 8 angka)
+          <input name="pin" type="password" inputmode="numeric" pattern="\d{4,8}" minlength="4" maxlength="8" required autocomplete="current-password">
+        </label>
+        <p id="auth-error" class="form-error" role="alert" hidden></p>
+        <button type="submit" class="btn primary">Masuk ke chat</button>
+      </form>
+      <p class="muted small">Lupa PIN? Minta admin komputer server untuk meresetnya.</p>
+    </div>
+  </main>
+
+  <div id="app" class="app" hidden>
+    <aside class="sidebar" aria-label="Daftar chat">
+      <h1 class="sr-only">LAN Chat Kantor</h1>
+      <header class="bar">
+        <button id="me-btn" type="button" class="me-btn">
+          <span id="me-avatar" class="avatar small"></span>
+          <span class="who"><strong id="me-name"></strong><small id="me-division"></small></span>
+        </button>
+        <button id="group-btn" type="button" class="icon-btn" aria-label="Buat grup" title="Buat grup"><svg aria-hidden="true"><use href="#i-group"/></svg></button>
+        <button id="qr-btn" type="button" class="icon-btn" aria-label="QR untuk HP" title="QR untuk HP"><svg aria-hidden="true"><use href="#i-qr"/></svg></button>
+        <button id="menu-btn" type="button" class="icon-btn" aria-label="Menu" title="Menu"><svg aria-hidden="true"><use href="#i-more"/></svg></button>
+      </header>
+      <div class="search">
+        <svg aria-hidden="true"><use href="#i-search"/></svg>
+        <label class="sr-only" for="search-input">Cari chat</label>
+        <input id="search-input" type="search" placeholder="Cari nama atau divisi">
+      </div>
+      <div class="filters" role="group" aria-label="Saring chat">
+        <button type="button" data-filter="all" aria-pressed="true">Semua</button>
+        <button type="button" data-filter="unread" aria-pressed="false">Belum dibaca</button>
+        <button type="button" data-filter="group" aria-pressed="false">Grup</button>
+      </div>
+      <ul id="chat-list" class="chat-list"></ul>
+    </aside>
+
+    <main class="pane">
+      <div id="offline" class="banner" role="alert" hidden>Sambungan ke server terputus. Mencoba lagi...</div>
+      <div id="empty-pane" class="empty-pane">
+        <svg class="logo" aria-hidden="true"><use href="#i-logo"/></svg>
+        <h2>Pilih chat untuk mulai</h2>
+        <p class="muted">Kirim pesan, file sampai 20 MB, atau buat grup per divisi.</p>
+      </div>
+      <section id="thread" class="thread" hidden aria-label="Percakapan">
+        <header class="bar">
+          <button id="back-btn" type="button" class="icon-btn back" aria-label="Kembali ke daftar chat"><svg aria-hidden="true"><use href="#i-back"/></svg></button>
+          <button id="info-btn" type="button" class="me-btn">
+            <span id="peer-avatar" class="avatar small"></span>
+            <span class="who"><strong id="peer-name"></strong><small id="peer-status"></small></span>
+          </button>
+          <button id="find-btn" type="button" class="icon-btn" aria-label="Cari di chat ini" title="Cari di chat ini"><svg aria-hidden="true"><use href="#i-search"/></svg></button>
+          <button id="chat-menu-btn" type="button" class="icon-btn" aria-label="Menu chat" title="Menu chat"><svg aria-hidden="true"><use href="#i-more"/></svg></button>
+        </header>
+        <div id="messages" class="messages" tabindex="0" aria-label="Pesan"></div>
+        <button id="jump-btn" type="button" class="jump" hidden>Ke pesan terbaru</button>
+        <div id="context-bar" class="context-bar" hidden>
+          <div><strong id="context-title"></strong><span id="context-text"></span></div>
+          <button id="context-cancel" type="button" class="icon-btn" aria-label="Batal"><svg aria-hidden="true"><use href="#i-close"/></svg></button>
+        </div>
+        <div id="emoji-panel" class="emoji-panel" hidden></div>
+        <form id="composer" class="composer">
+          <button id="emoji-btn" type="button" class="icon-btn" aria-label="Emoji" aria-expanded="false"><svg aria-hidden="true"><use href="#i-smile"/></svg></button>
+          <button id="attach-btn" type="button" class="icon-btn" aria-label="Lampirkan file" title="Lampirkan file"><svg aria-hidden="true"><use href="#i-clip"/></svg></button>
+          <input id="file-input" type="file" hidden>
+          <label class="sr-only" for="message-input">Tulis pesan</label>
+          <textarea id="message-input" rows="1" maxlength="4000" placeholder="Tulis pesan"></textarea>
+          <button type="submit" class="send" aria-label="Kirim"><svg aria-hidden="true"><use href="#i-send"/></svg></button>
+        </form>
+      </section>
+    </main>
+  </div>
+
+  <dialog id="dialog"></dialog>
+  <div id="toast" class="toast" role="status" hidden></div>
+
+  <script src="/app.js?v=5" defer></script>
+</body>
+</html>
